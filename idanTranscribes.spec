@@ -1,15 +1,32 @@
 # -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
+import shutil
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('logo/idanTranscribes.png', 'logo')]
+datas = []
 binaries = []
 hiddenimports = []
-tmp_ret = collect_all('PyQt6')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
+qt_ret = collect_all("PyQt6")
+datas += qt_ret[0]
+binaries += qt_ret[1]
+hiddenimports += qt_ret[2]
+
+icon_png = Path("assets/icon.png")
+if icon_png.exists():
+    datas.append((str(icon_png), "assets"))
+
+ffmpeg_path = shutil.which("ffmpeg")
+if ffmpeg_path:
+    binaries.append((ffmpeg_path, "."))
+    ffprobe_path = Path(ffmpeg_path).with_name("ffprobe.exe")
+    if ffprobe_path.exists():
+        binaries.append((str(ffprobe_path), "."))
+
+icon_ico = Path("assets/icon.ico")
 
 a = Analysis(
-    ['transcriber_gui_qt.py'],
+    ["gui.py"],
     pathex=[],
     binaries=binaries,
     datas=datas,
@@ -28,7 +45,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='idanTranscribes',
+    name="idanTranscribes",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -39,7 +56,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['logo\\idanTranscribes.ico'],
+    icon=[str(icon_ico)] if icon_ico.exists() else None,
 )
 coll = COLLECT(
     exe,
@@ -48,5 +65,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='idanTranscribes',
+    name="idanTranscribes",
 )

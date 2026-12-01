@@ -1,45 +1,40 @@
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 env/
-ENV/
 
-# Python cache
+# Python artifacts
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*.egg-info/
+.pytest_cache/
 
-# Editors
-.vscode/
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.swp
+# Packaging outputs
+build/
+dist/
 
-# Media files (audio and video inputs)
+# Media inputs & generated transcripts
 *.mp3
 *.mp4
 *.wav
 *.m4a
 *.flac
 *.ogg
+*.wma
 *.avi
 *.mov
 *.mkv
 *.flv
+*.wmv
 *.webm
-
-# Output transcripts and temp files
-transcription.txt
-*.log
-temp_*
-idantranscribes_*
+*.srt
+*.vtt
+transcriptions/
 web_transcription.*
-youtube_transcription.*
-# Local config and secrets
+transcription.txt
+
+# Local logs, temp directories, and secrets
+*.log
 .env
 config.json
-%APPDATA%/idanTranscribes/
+idantranscribes_*

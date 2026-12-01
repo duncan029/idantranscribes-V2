@@ -1,74 +1,29 @@
 # Packaging idanTranscribes for Windows
 
-Recommended release path:
+`idanTranscribes` can be bundled as a standalone Windows folder executable using PyInstaller.
 
-1. Push the v2 source code to GitHub and create a tag, for example `v2.0.0`.
-2. Build Windows executables from that tagged commit.
-3. Package the executables with Inno Setup.
-4. Upload the installer as a GitHub Release asset.
+## Prerequisites
 
-## Best approach
+1. Python 3.10+ on `PATH` (or set `$env:PYTHON_EXE = "C:\path\to\python.exe"`).
+2. `ffmpeg` (and optionally `ffprobe`) on `PATH` if you want them bundled next to the executable.
+3. Optional application icons placed at `assets/icon.png` and `assets/icon.ico`.
 
-Use PyInstaller for the `.exe` files and Inno Setup for the installer.
+## Build Steps
 
-- Docker is not a good fit for desktop distribution.
-- A native installer is simpler for end users.
-- The PyQt6 GUI should be the primary shipped app.
-- The launcher can remain as an optional console entry point.
-
-## Build prerequisites
-
-Install the build dependency:
+Install runtime and build packages:
 
 ```powershell
-python -m pip install -r requirements-build.txt
+python -m pip install -r requirements-gui.txt -r requirements-build.txt
 ```
 
-Then install the runtime dependencies into the same environment used for packaging:
-
-```powershell
-python -m pip install -r requirements.txt
-python -m pip install -r requirements_gui.txt
-```
-
-## Build the executables
+Run the build script:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build_windows.ps1
 ```
 
-This produces:
+This runs `idanTranscribes.spec` against `gui.py` and writes the packaged application to:
 
 - `dist/idanTranscribes/idanTranscribes.exe`
-- `dist/idanTranscribesLauncher/idanTranscribesLauncher.exe`
 
-## Build the installer
-
-Open `packaging/idanTranscribes.iss` in Inno Setup and compile it.
-
-The installer expects the `dist` folder produced by the build script.
-
-The compiled installer is written to:
-
-- `packaging/output/idanTranscribes-Setup-fixed.exe`
-
-## Release workflow
-
-A clean release flow is:
-
-1. Commit and push the code.
-2. Tag the commit as `v2.0.0`.
-3. Build the exe and installer from that tag.
-4. Publish the installer on GitHub Releases.
-
-That gives you a reproducible source snapshot and a downloadable installer from the same version.
-
-## GitHub Actions
-
-The workflow in `.github/workflows/release.yml` builds the executables and installer automatically when you push a tag like `v2.0.0`.
-
-It uploads these release assets:
-
-- `packaging/output/idanTranscribes-Setup-fixed.exe`
-- `dist/idanTranscribes/idanTranscribes.exe`
-- `dist/idanTranscribesLauncher/idanTranscribesLauncher.exe`
+> Note: Whisper model weights are still downloaded on first run and cached locally by `faster-whisper`. Optional speaker diarization (`pyannote.audio`) is not included in the base GUI build unless installed in the build environment.
